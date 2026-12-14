@@ -1,1 +1,12 @@
-# Browser prototype\n\nOpen index.html through a static web host. Babylon.js loads from jsDelivr and requires internet. Keyboard and touch controls included. Private repository hosting is not configured. Runtime testing pending.\n
+# Political Punch-Up browser build
+
+Run `python3 -m http.server 3000` from the repository root and open http://localhost:3000/. Babylon.js and its glTF loader are bundled locally at version 7.54.3.
+
+Drag to rotate the preview. Select Start fight or press Enter. Move with WASD or arrow keys, jab with J, cross with K, uppercut with U, hold Space to block and press R to restart. Touch controls are available.
+
+| Fighter | Runtime model | Blender 4.3 source |
+| --- | --- | --- |
+| Kier Starman (player) | assets/blue-boxer.glb | source/Kier.blend |
+| Ronald Thump (CPU) | assets/red-boxer.glb | source/Ronald.blend |
+
+The two original PNGs in the repository root are the approved appearance references. The Blender files contain packed textures. Keep the animation names Guard, Step, Block, Jab, Cross, Uppercut and Recoil when exporting replacements. The game calculates knockout floor contact from the posed meshes. It uses a controlled fall and simplified hit detection.

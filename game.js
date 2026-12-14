@@ -2,10 +2,10 @@
 const $=id=>document.getElementById(id);
 if(!window.BABYLON){$("message").textContent="3D engine failed to load. Check internet connection.";throw Error("Babylon.js unavailable");}
 const B=BABYLON, V=B.Vector3, canvas=$("game"), engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true});
-engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.5));
+engine.setHardwareScalingLevel(1/Math.min(2,window.devicePixelRatio));
 const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.025,.035,.055,1);
 const camera=new B.FreeCamera("camera",new V(0,3.8,6),scene);camera.minZ=.1;
-const ambient=new B.HemisphericLight("ambient",new V(0,1,0),scene);ambient.intensity=.48;
+const ambient=new B.HemisphericLight("ambient",new V(0,1,0),scene);ambient.intensity=.76;
 const light=new B.DirectionalLight("key",new V(-.5,-1,-.4),scene);light.position=new V(5,8,5);light.intensity=1.45;
 const rim=new B.DirectionalLight("rim",new V(.6,-.7,.8),scene);rim.intensity=.85;rim.diffuse=new B.Color3(.65,.78,1);const shadows=new B.ShadowGenerator(1024,light);shadows.usePercentageCloserFiltering=true;
 function mat(name,color){const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(color);m.specularColor=new B.Color3(.15,.15,.15);return m;}
@@ -24,33 +24,133 @@ const canvasTexture=new B.DynamicTexture("ring branding",{width:1024,height:1024
 const crowdMat=mat("crowd","#6b7280");const crowd=B.MeshBuilder.CreateSphere("spectator",{diameter:1,segments:5},scene);crowd.material=crowdMat;crowd.isVisible=false;for(let row=0;row<3;row++)for(let i=0;i<18;i++)for(const side of [-1,1]){const o=crowd.createInstance("spectator");o.isVisible=true;o.position.set((i-8.5)*.62,.5+row*.8,side*(6.2+row*2));o.scaling.set(.35,.65,.35);}
 const bruise=mat("bruise","#503449"),blood=mat("cut","#8e202a"),lip=mat("lip","#81503e"),eyeWhite=mat("eye white","#e2d9cb");
 function fighter(name,m,z){const root=new B.TransformNode(name,scene);root.position.z=z;
-sphere("torso",root,0,1.36,0,.68,.79,.43,skin);sphere("neck",root,0,1.72,0,.24,.32,.24,skin);sphere("head",root,0,1.95,0,.39,.46,.38,skin);sphere("hair",root,0,2.09,-.035,.39,.19,.37,hair);sphere("nose",root,0,1.95,.19,.095,.12,.1,skin);for(const side of [-1,1]){sphere("ear",root,side*.195,1.95,0,.09,.14,.09,skin);sphere("eye white",root,side*.085,1.99,.174,.064,.033,.027,eyeWhite);sphere("pupil",root,side*.085,1.99,.19,.025,.026,.013,dark);sphere("brow",root,side*.085,2.025,.175,.085,.019,.028,hair);sphere("pectoral",root,side*.16,1.52,.14,.34,.25,.19,skin);}
-sphere("mouth",root,0,1.855,.17,.105,.025,.028,lip);sphere("jaw",root,0,1.84,.015,.30,.22,.30,skin);
-const injuries=[sphere("black eye",root,-.09,1.985,.179,.105,.075,.032,bruise),sphere("cheek bruise",root,.13,1.91,.151,.085,.085,.035,bruise),sphere("brow cut",root,.08,2.04,.17,.07,.015,.025,blood),sphere("nose bleed",root,.025,1.91,.218,.022,.085,.018,blood)];for(const mark of injuries)mark.isVisible=false;
-sphere("shorts",root,0,.91,0,.66,.46,.49,m);sphere("waistband",root,0,1.08,0,.67,.13,.49,white);
-const legs=[];for(const s of [-1,1]){const leg=new B.TransformNode("leg pivot",scene);leg.parent=root;leg.position.set(s*.18,.85,0);legs.push(leg);sphere("leg",leg,0,-.37,0,.27,.83,.29,skin);sphere("boot",leg,0,-.73,.08,.31,.23,.48,dark);sphere("shoulder",root,s*.34,1.56,.02,.29,.31,.29,skin);}
-const gloves=[sphere("left",root,-.32,1.65,.38,.34,.34,.38,m),sphere("right",root,.32,1.65,.38,.34,.34,.38,m)];
-const arms=gloves.map((g,i)=>{const side=i===0?-1:1;const upper=limb("upper arm",root,new V(side*.34,1.56,0),new V(side*.39,1.29,.15),.22,skin);const fore=limb("forearm",root,new V(side*.39,1.29,.15),g.position,.19,skin);sphere("glove cuff",g,0,-.36,-.22,.75,.55,.75,white);return {upper,fore,side};});
+
+
+
+
+
+const gloves=[0,1].map(i=>{const g=new B.TransformNode("hit"+i,scene);g.parent=root;return g});const arms=[],legs=[],injuries=[];
+
 return {root,gloves,arms,legs,injuries,step:0,recoil:0,hp:100,st:100,block:false,attack:0,duration:0,damage:0,hand:0,hit:false};}
 const p=fighter("player",blue,1.4),e=fighter("opponent",red,-1.4),keys=new Set();
-// Optional custom boxer assets. Keep the playable procedural fallback if loading fails.
-// Models must face +Z, stand at ground level, and use metres (roughly 2m tall).
-async function loadBoxer(f,file){if(!B.SceneLoader||!B.SceneLoader.IsPluginForExtensionAvailable(".glb"))return;try{const response=await fetch("assets/"+file,{method:"HEAD"});if(!response.ok||!(response.headers.get("content-type")||"").includes("gltf")&&!(response.headers.get("content-type")||"").includes("octet-stream"))return;const result=await B.SceneLoader.ImportMeshAsync("","assets/",file,scene);const model=new B.TransformNode("custom boxer",scene);model.parent=f.root;for(const mesh of result.meshes){if(!mesh.parent)mesh.parent=model;shadows.addShadowCaster(mesh);}f.customModel=model;f.animations=result.animationGroups; // Keep placeholder until a complete animation set is supplied.
-model.setEnabled(false);
-}catch(err){console.warn("Optional boxer asset unavailable",err);}}
-loadBoxer(p,"blue-boxer.glb");loadBoxer(e,"red-boxer.glb");let ended=false,ai=0;
+
+
+let intro=true,focus=1,ready=false,ended=false,ai=0;
+async function loadBoxer(f,file){
+ const data=await B.SceneLoader.ImportMeshAsync("","assets/",file+"?v=10",scene);
+ const model=data.meshes[0];model.parent=f.root;model.scaling.scaleInPlace(1.16);
+ for(const m of data.meshes)if(m.getTotalVertices()){m.alwaysSelectAsActiveMesh=true;shadows.addShadowCaster(m)}
+ f.surfaces=data.meshes.filter(m=>m.getTotalVertices()>0);
+ f.clips={};
+ for(const clip of data.animationGroups){clip.stop();f.clips[clip.name]=clip}
+ pose(f);
+}
+function pose(f){
+ const key=f.attack?(f.upper?"Uppercut":f.hand?"Cross":"Jab"):f.recoil>.02?"Recoil":f.block?"Block":f.moving?"Step":"Guard";
+ const clip=f.clips[key];
+ if(f.clip!==clip){f.clip?.stop();f.clip=clip;clip.start(true);clip.pause();f.blockTime=performance.now()}
+ const t=f.attack?1-f.attack/f.duration:key==="Block"?Math.min(1,(performance.now()-f.blockTime)/320):key==="Recoil"?1-f.recoil:(f.step/(key==="Step"?6.4:4.8))%1;
+ clip.goToFrame(clip.to*t)
+}
+Promise.all([loadBoxer(p,"blue-boxer.glb"),loadBoxer(e,"red-boxer.glb")]).then(()=>{ready=true;$("start").disabled=false;$("start").textContent="Start fight"}).catch(err=>{console.error(err);$("message").textContent="Fighter load failed"});
+
+
+
 function punch(f,cross){const upper=cross==="upper";const cost=upper?24:cross?18:9;if(f.attack||f.block||f.st<cost||f.hp<=0)return;f.st-=cost;f.attack=f.duration=upper?.72:cross?.62:.38;f.damage=upper?30:cross?22:12;f.upper=upper;f.hand=cross?1:0;f.hit=false;}
 function tick(f,t,dx,dz,dt){if(f.hp<=0)return;const a=f.root.position,b=t.root.position;f.root.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);const speed=(f.block?1.25:2.8)*(f.attack?.4:1),len=Math.hypot(dx,dz)||1;a.x=Math.max(-3.65,Math.min(3.65,a.x+dx/Math.max(1,len)*speed*dt));a.z=Math.max(-3.65,Math.min(3.65,a.z+dz/Math.max(1,len)*speed*dt));f.step+=dt*(Math.hypot(dx,dz)>.05?10:3);for(const [i,leg] of f.legs.entries())leg.rotation.x=Math.sin(f.step+i*Math.PI)*(Math.hypot(dx,dz)>.05?.22:.035);f.recoil=Math.max(0,f.recoil-dt*4);f.root.rotation.x=-f.recoil*.16;const gap=Math.hypot(a.x-b.x,a.z-b.z);if(gap<.7){const angle=gap>0?Math.atan2(a.x-b.x,a.z-b.z):0;a.x=b.x+Math.sin(angle)*.7;a.z=b.z+Math.cos(angle)*.7;}
 for(const [i,g] of f.gloves.entries()){g.position.x=(i===0?-1:1)*(f.block?.16:.32);g.position.z=f.block?.31:.38;g.position.y=f.block?1.94:1.65;}
 if(f.attack>0){f.attack=Math.max(0,f.attack-dt);const phase=1-f.attack/f.duration,g=f.gloves[f.hand];const swing=Math.sin(phase*Math.PI);g.position.z+=swing*(f.upper?.65:.85);if(f.upper)g.position.y+=swing*.43-Math.sin(phase*2*Math.PI)*.22;f.root.computeWorldMatrix(true);g.computeWorldMatrix(true);const q=g.getAbsolutePosition();if(!f.hit&&phase>.25&&phase<.8&&Math.hypot(q.x-b.x,q.z-b.z)<.47){let damage=f.damage;if(t.block&&t.st>=8){t.st-=8;damage*=.2;}t.hp=Math.max(0,t.hp-damage);for(const [i,mark] of t.injuries.entries())mark.isVisible=t.hp<[80,60,45,25][i];t.recoil=t.block?.3:1;f.hit=true;$("message").textContent=t.block?"BLOCKED":f.upper?"UPPERCUT!":f.damage>15?"CROSS!":"JAB!";}}
 else f.st=Math.min(100,f.st+dt*(f.block?5:17));
-for(const [i,a] of f.arms.entries()){const shoulder=new V(a.side*.34,1.56,0),hand=f.gloves[i].position,elbow=new V(a.side*.38,1.29+Math.max(0,hand.y-1.65)*.35,hand.z*.48);for(const [mesh,start,end,base] of [[a.upper,shoulder,elbow,.22],[a.fore,elbow,hand,.19]]){const d=end.subtract(start),n=d.normalizeToNew(),axis=V.Cross(V.Up(),n);mesh.position=start.add(end).scale(.5);mesh.rotationQuaternion=axis.lengthSquared()<.00001?B.Quaternion.Identity():B.Quaternion.RotationAxis(axis.normalize(),Math.acos(Math.max(-1,Math.min(1,V.Dot(V.Up(),n)))));mesh.scaling.y=(d.length()+base*.5)/(mesh.getBoundingInfo().boundingBox.extendSize.y*2);}}
+f.moving=Math.hypot(dx,dz)>.05;pose(f);
 }
-function down(k){if(!keys.has(k)){if(k==="j")punch(p,false);if(k==="k")punch(p,true);if(k==="u")punch(p,"upper");}keys.add(k);}
+function down(k){if(intro){if(k==="Enter"||k===" ")startFight();return}if(!keys.has(k)){if(k==="j")punch(p,false);if(k==="k")punch(p,true);if(k==="u")punch(p,"upper");}keys.add(k);}
 window.addEventListener("keydown",ev=>{const k=ev.key.toLowerCase();if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))ev.preventDefault();down(k);if(k==="r")reset();});window.addEventListener("keyup",ev=>keys.delete(ev.key.toLowerCase()));window.addEventListener("blur",()=>keys.clear());
 for(const b of document.querySelectorAll("[data-key]")){b.addEventListener("pointerdown",ev=>{b.setPointerCapture(ev.pointerId);down(b.dataset.key);});for(const type of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(type,()=>keys.delete(b.dataset.key));}
-function reset(){for(const [f,z] of [[p,1.4],[e,-1.4]]){f.root.position.set(0,0,z);f.root.rotation.set(0,0,0);f.hp=f.st=100;f.attack=0;f.block=false;f.hit=false;f.recoil=0;f.step=0;for(const mark of f.injuries)mark.isVisible=false;}keys.clear();ended=false;ai=0;$("message").textContent="FIGHT!";}
+let fall=null;
+function beginFall(f){
+ f.attack=0;f.moving=false;f.recoil=0;f.block=false;f.step=0;
+ pose(f);
+ f.root.rotation.x=0;
+ fall={f,elapsed:0,start:f.root.position.clone(),parts:null,center:null};
+}
+// The clip is paused. Cache its deformed vertices once, then move the whole
+// fighter as a rigid body. Bind-pose bounds include the outstretched gloves.
+function settleKO(dt){
+ if(!fall || fall.elapsed>=.78)return;
+ const {f,start}=fall,root=f.root;
+ if(!fall.parts){
+  for(const skeleton of new Set(f.surfaces.map(m=>m.skeleton)))skeleton?.prepare(true);
+  fall.parts=f.surfaces.map(mesh=>({mesh,xyz:mesh.getPositionData(true,true)}));
+ }
+ fall.elapsed=Math.min(.78,fall.elapsed+dt);
+ const t=fall.elapsed/.78;
+ root.rotation.x=-Math.PI*.5*t*t;
+ root.position.set(0,0,0);
+ root.computeWorldMatrix(true);
+ let bottom=Infinity,left=Infinity,right=-Infinity,near=Infinity,far=-Infinity;
+ for(const {mesh,xyz} of fall.parts){
+  const a=mesh.computeWorldMatrix(true).m;
+  for(let i=0;i<xyz.length;i+=3){
+   const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
+   const X=x*a[0]+y*a[4]+z*a[8]+a[12];
+   const Y=x*a[1]+y*a[5]+z*a[9]+a[13];
+   const Z=x*a[2]+y*a[6]+z*a[10]+a[14];
+   bottom=Math.min(bottom,Y);
+   left=Math.min(left,X);right=Math.max(right,X);
+   near=Math.min(near,Z);far=Math.max(far,Z);
+  }
+ }
+ const limit=3.94;
+ root.position.set(B.Scalar.Clamp(start.x,-limit-left,limit-right),
+  canvasTop.position.y+.002-bottom,B.Scalar.Clamp(start.z,-limit-near,limit-far));
+ root.computeWorldMatrix(true);
+ fall.center=new V(root.position.x+(left+right)/2,0,root.position.z+(near+far)/2);
+ if(t===1)fall.parts=null;
+}
+
+function reset(){fall=null;for(const [f,z] of [[p,1.4],[e,-1.4]]){f.root.position.set(0,0,z);f.root.rotation.set(0,0,0);f.hp=f.st=100;f.attack=0;f.block=false;f.hit=false;f.recoil=0;f.step=0;for(const mark of f.injuries)mark.isVisible=false;}keys.clear();ended=false;ai=0;$("message").textContent="FIGHT!";}
 $("restart").onclick=reset;
-engine.runRenderLoop(()=>{const dt=Math.min(.05,engine.getDeltaTime()/1000);if(!ended){p.block=keys.has(" ")&&!p.attack;const x=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft")),z=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"));tick(p,e,x,z,dt);const dx=p.root.position.x-e.root.position.x,dz=p.root.position.z-e.root.position.z,dist=Math.hypot(dx,dz);ai-=dt;if(ai<=0){ai=.45+Math.random()*.5;e.block=!e.attack&&Math.random()<.22;if(dist<1.65)punch(e,Math.random()<.2?"upper":Math.random()<.35);}if(e.hp>0)tick(e,p,dist>1.15?dx:0,dist>1.15?dz:0,dt);if(p.hp<=0||e.hp<=0){ended=true;const loser=p.hp<=0?p:e;loser.root.rotation.z=Math.PI/2;$("message").textContent=p.hp<=0?"RED WINS — KO":"BLUE WINS — KO";}}
+function startFight(){
+ if(!ready)return;
+ intro=false;camera.maxZ=100;document.body.classList.remove("intro");reset();
+ camera.position.set(3,2,1.1);
+}
+$("start").onclick=startFight;
+$("switch").onclick=()=>focus=1-focus;
+$("inspect").onclick=()=>{intro=true;document.body.classList.add("intro");reset()};
+function showcase(){
+ camera.maxZ=2.8;const single=innerWidth/innerHeight<1.15;
+ const time=performance.now()/1000;
+ for(const [i,f] of [p,e].entries()){
+ f.root.position.set(single?(focus===i?0:4):(i?-.34:.34),i?-.05:0,0);
+ f.root.rotation.set(0,headAngle+.12*Math.sin(time*.78)+(single?0:i?.15:-.15),0);
+ if(ready){f.step=time*3;pose(f)}
+ }
+ $("names").textContent=single?(focus?"Ronald Thump":"Kier Starman"):"Kier Starman     /     Ronald Thump";
+ $("switch").hidden=!single;
+ camera.position.set(0,2.02,single?Math.max(1.02,.51*innerHeight/innerWidth):Math.max(1.1,1.59*innerHeight/innerWidth));
+ camera.setTarget(new V(0,1.94,0));scene.render()
+}
+engine.runRenderLoop(()=>{const dt=Math.min(.05,engine.getDeltaTime()/1000);if(intro){showcase();return}if(ready&&!ended){p.block=keys.has(" ")&&!p.attack;const x=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft")),z=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"));tick(p,e,x,z,dt);const dx=p.root.position.x-e.root.position.x,dz=p.root.position.z-e.root.position.z,dist=Math.hypot(dx,dz);ai-=dt;if(ai<=0){ai=.45+Math.random()*.5;e.block=!e.attack&&Math.random()<.22;if(dist<1.65)punch(e,Math.random()<.2?"upper":Math.random()<.35);}if(e.hp>0)tick(e,p,dist>1.15?dx:0,dist>1.15?dz:0,dt);if(p.hp<=0||e.hp<=0){ended=true;const loser=p.hp<=0?p:e;beginFall(loser);$("message").textContent=p.hp<=0?"RED WINS — KO":"BLUE WINS — KO";}}
 for(const [id,value] of [["ph",p.hp],["ps",p.st],["eh",e.hp],["es",e.st]])$(id).value=value;
-const midpoint=p.root.position.add(e.root.position).scale(.5);const desired=midpoint.add(new V(4.3,2.7,3.8));camera.position=B.Vector3.Lerp(camera.position,desired,Math.min(1,dt*5));camera.setTarget(p.root.position.add(e.root.position).scale(.5).add(new V(0,1.2,0)));scene.render();});window.addEventListener("resize",()=>engine.resize());
+settleKO(dt);
+const winner=fall?.f===p?e:p;
+const midpoint=fall?fall.center.add(winner.root.position).scale(.5):p.root.position.add(e.root.position).scale(.5);
+const gap=fall?V.Distance(fall.center,winner.root.position)+1.35:V.Distance(p.root.position,e.root.position),aspect=engine.getAspectRatio(camera);
+const distance=Math.max(ended?3.65:2.22,(gap+1.0)*1.23/aspect,gap*.68+1);
+const desired=midpoint.add(new V(.944*distance,ended?2.95:2.04,.33*distance));
+camera.position=B.Vector3.Lerp(camera.position,desired,Math.min(1,dt*8));
+camera.setTarget(midpoint.add(new V(0,ended?.95:1.69,0)));scene.render();});window.addEventListener("resize",()=>engine.resize());
+let headAngle=0,dragOrigin=null;
+canvas.addEventListener('pointerdown',ev=>{
+ if(!intro)return;
+ dragOrigin=ev.clientX;
+ canvas.setPointerCapture(ev.pointerId);
+});
+canvas.addEventListener('pointermove',ev=>{
+ if(!intro||dragOrigin===null)return;
+ headAngle=Math.max(-1.55,Math.min(1.55,headAngle-(ev.clientX-dragOrigin)*.007));
+ dragOrigin=ev.clientX
+});
+canvas.addEventListener('lostpointercapture',()=>dragOrigin=null);
+canvas.addEventListener('dblclick',()=>headAngle=0);
