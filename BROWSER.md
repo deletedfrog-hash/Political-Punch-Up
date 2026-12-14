@@ -1,0 +1,1 @@
+# Browser prototype\n\nOpen index.html through a static web host. Babylon.js loads from jsDelivr and requires internet. Keyboard and touch controls included. Private repository hosting is not configured. Runtime testing pending.\n
