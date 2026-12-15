@@ -1,5 +1,9 @@
 # Political Punch-Up | Build 20 handoff
 
+## Owner decision • Game engine
+
+Use [UPBGE](https://upbge.org/), the Blender-integrated game engine, for future game development. This supersedes the earlier Godot suggestion. Preserve Build 20 as the playable Babylon.js baseline and Ronald Refinement 4 as the character baseline. The UPBGE port has not yet been built.
+
 ## Owner decision • Five boxing venues
 
 These are the five selected rings for Political Punch-Up. The list is confirmed. The arenas still need to be built. The historical details below are the owner's design references.
@@ -14,13 +18,11 @@ These are the five selected rings for Political Punch-Up. The list is confirmed.
 
 ## Current character priority
 
-The owner wants substantial improvements to Ronald Thump’s head, boxing gloves and boots. Compare the [Blender studies](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/ronald-sculpt/ronald) to the [approved reference](references/ronald-thump.png). The studies are separate from playable Build 20. No engine change has been approved.
+The owner wants substantial improvements to Ronald Thump’s head, boxing gloves and boots. Compare the [Blender studies](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/ronald-sculpt/ronald) to the [approved reference](references/ronald-thump.png). The studies are separate from playable Build 20.
 
 **Owner lighting direction.** Leave highlights on the gloves to the game engine. Keep the red leather free of painted reflections, especially across the knuckles. Check the boots and socks from the side for remnants of earlier renders, broken stripes and texture seams.
 
 **Refinement 4 saved.** The owner described this version as “much better” and requested that it be preserved. Use [the saved model and comparisons at c38b1dc](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/c38b1dcc57ae04960887a24f55b8c3a239a9edd1/ronald) as the starting point for further work. The thumbs curve from the wrists toward the palms, the jaw and neck share one surface, and the skin tone was checked against the approved reference. Blender verified 39 meshes and two packed images. Review the neck-to-shoulder transition before rigging. This is a static study. Runtime lighting, deformation and Android performance remain untested.
-
-**Engine discussion.** The owner highlighted [UPBGE](https://upbge.org/) for its integrated Blender editing and game engine workflow. Godot was a suggestion. Build 20 continues to use Babylon.js.
 
 ## Where we left off
 
@@ -39,7 +41,7 @@ Build 20 uses Babylon.js and Cannon-es. It includes animated glove contact, voic
 
 ## Decisions still open
 
-PC and Android are target platforms. Browser play already works. The owner asked about starting with Unreal and scaling down, then about Unity. No engine migration was agreed. Blender can supply assets to all three options. Babylon.js preserves the existing game. Unity 6 URP supports native and web builds. Unreal Engine 5 is a candidate for high-end PC with separate mobile settings and no standard HTML5 export. Either migration requires porting gameplay and physics.
+PC and Android remain the targets. Verify UPBGE packaging and performance on each platform, particularly Android.
 
 Kaggle and Colab were discussed for temporary GPU work. Cloudflare Pages with R2 was suggested for hosting the browser game. No host was selected. No Build 21 implementation was made during this discussion.
 
@@ -64,4 +66,4 @@ At the owner's request, Codex [restarted the submission workflow](https://github
 
 ### Terminal Kaggle result (15 December 2026)
 
-Verified at 13:09 UTC: the latest [status-only job 152478413399](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49515042247/job/152478413399) reported `KernelWorkerStatus.CANCEL_ACKNOWLEDGED` at 11:09:41 UTC. The verification step failed, artifact upload was skipped, and the run has no artifacts. GPU execution, GPU name and output retrieval are unverified. No further submission or rerun was made. Next step: investigate the cancellation in Kaggle notebook history and obtain owner approval before any new submission; hold Blender/Godot pipeline work pending a verified GPU test. Stop the monitor after reporting this terminal cancellation.
+Verified at 13:09 UTC: the latest [status-only job 152478413399](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49515042247/job/152478413399) reported `KernelWorkerStatus.CANCEL_ACKNOWLEDGED` at 11:09:41 UTC. The verification step failed, artifact upload was skipped, and the run has no artifacts. GPU execution, GPU name and output retrieval are unverified. No further submission or rerun was made. Next step: investigate the cancellation in Kaggle notebook history and obtain owner approval before any new submission; the planned Blender/Godot pipeline was put on hold at that time and has since been superseded by the UPBGE decision. Stop the monitor after reporting this terminal cancellation.
