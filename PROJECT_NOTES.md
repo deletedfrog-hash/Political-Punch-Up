@@ -26,10 +26,16 @@ Kaggle and Colab were discussed for temporary GPU work. Cloudflare Pages with R2
 
 On `photorealistic-development` at `be1eac5`, [GitHub Actions run 49511551947](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49511551947) submitted [Kaggle notebook version 1](https://www.kaggle.com/code/deletedfrog/political-punch-up-gpu-smoke) at 09:48 UTC. Kaggle still reported QUEUED at 09:58 UTC. GitHub stopped polling after 24 checks and marked the run failed. No artifact was uploaded. The GPU result remains unknown.
 
-Do not rerun the original submission. On photorealistic-development, commit aa3d3d1 changed kaggle-smoke.yml to check the existing notebook only. [Status run 49515042247](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49515042247) and its repeat check both succeeded. Kaggle was still QUEUED at 10:11:31 UTC. The owner saw T4 ×2 queued. The [latest check](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49515042247/job/152441944566) skipped artifact upload because the test was still queued.
+Do not rerun the original submission. On photorealistic-development, commit aa3d3d1 changed kaggle-smoke.yml to check the existing notebook only. [Status run 49515042247](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49515042247) and its repeat check both succeeded. Kaggle was still QUEUED at 10:11:31 UTC. The owner saw T4 ×2 queued. The [10:11 check](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49515042247/job/152441944566) skipped artifact upload because the test was still queued.
 
 ### Monitoring and next steps
 
-The Kaggle GPU Test Monitor was enabled for hourly checks, with the next check scheduled for 10:49 UTC on 15 December 2026. The owner can close both pages. The hourly monitor now updates these notes and notifies the owner when it detects a state change, including running, completion, failure or cancellation. It also reports monitoring or note-writing problems. Unchanged pending checks stay silent.
+The Kaggle GPU Test Monitor was enabled for hourly checks, with the next check scheduled for 10:49 UTC on 15 December 2026. The hourly monitor now updates these notes and notifies the owner when it detects a state change, including running, completion, failure or cancellation. It also reports monitoring or note-writing problems. Unchanged pending checks stay silent.
 
 For a fresh status, rerun only “Check existing Kaggle test” in run 49515042247. A green check can mean the notebook is still waiting. Before reporting a pass, confirm Kaggle returned COMPLETE, the workflow verified the GPU name and `passed: true` in `gpu-smoke.json`, and the artifact uploaded successfully. Record the result here and stop the monitor after reporting it.
+
+## Kaggle restart (15 December 2026)
+
+The owner accidentally closed Kaggle and reported a warning that closing the page forfeits queue position. Keep the Kaggle page open while queued, as the owner plans to do. The [10:21 UTC check](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49515042247/job/152447929542) still showed QUEUED after closure. That status cannot confirm queue position.
+
+At the owner's request, Codex [restarted the submission workflow](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49511551947/job/152448214565). The submission step was in progress at last check. Kaggle acceptance of a new version and the GPU result remain unconfirmed. Use the status-only workflow for follow-up and avoid another submission. The owner prefers brief updates and minimal token use.
