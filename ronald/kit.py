@@ -58,26 +58,30 @@ def refine(name, X, Y, h, U, V, W, T, u, f, y):
         # Shared wrist line. Neutralise the old forward pitch at the knuckles.
         depth = 6 + (y - 186) * 0.24 + (y - 230) * (0.08 if right else 0.14)
         depth += 5 * np.tanh((y - 330) / 24) - 0.28 * np.maximum(y - 368, 0)
-        centre = 225 + sign * (124 - 0.12 * (y - 338) - 6 * bell(y - 298, 22))
+        centre = 225 + sign * (127 - 0.12 * (y - 338) - 6 * bell(y - 298, 22))
         outer = sign * u
         if kind == "Thumb":
-            # The thumb root sits under the padding, curls over the palm and
-            # tapers back into the fist. Keep the piping recess on its inner rim.
-            arc = profile(
-                [(356, 11), (365, 17), (375, 20), (384, 19), (391, 16), (397, 10)]
+            # Extend the thumb from the medial wrist, wrapping behind the
+            # index pad onto the palm. Both hands show the dorsal panel forward.
+            t = (y - 356) / 41
+            station = 338 + 49 * t
+
+            def curve(values):
+                return PchipInterpolator([0, 0.17, 0.42, 0.65, 0.83, 1], values)(t)
+
+            inner = curve([14, 21, 27, 29, 26, 18])
+            palm = curve([0, 0, 3, 9, 17, 24])
+            radius = curve([2, 7.6, 10, 10.5, 9, 2])
+            wrist = 225 + sign * (127 - 0.12 * (station - 338))
+            axis = (
+                6 + (station - 186) * 0.24 + (station - 230) * (0.08 if right else 0.14)
             )
-            radius = profile(
-                [(356, 2), (364, 9), (373, 12), (383, 12.6), (392, 9.5), (397, 2)]
+            axis += 5 * np.tanh((station - 330) / 24) - 0.28 * np.maximum(
+                station - 368, 0
             )
-            bulge = profile([(356, 11), (363, 18), (375, 22), (386, 23), (397, 19)])
-            X[:] = centre - sign * arc + u * radius
-            h[:] = depth + bulge + f * radius * 1.05
-            Y[:] = y + outer * radius * 0.2
-            h -= np.maximum(f, 0) * 0.9 * bell(y - 379 - outer * 2, 1.3)
-            U[:] = (367 if right else 78) + u * radius * 0.51
-            W[:] = (772 if right else 1082) - u * radius * 0.5
-            V[:] = 376 + (y - 376) * 0.8
-            T[:] = 375 + (y - 376) * 0.72
+            X[:] = wrist - sign * inner + u * radius
+            h[:] = axis - palm + f * radius * 1.23
+            Y[:] = station + outer * radius * (0.32 - 0.68 * t)
             return
         if kind == "Cuff":
             # A cylindrical cuff, rolled top and bottom and close wrist fit.
@@ -131,7 +135,7 @@ def refine(name, X, Y, h, U, V, W, T, u, f, y):
             knuckle = bell(y - 393, 15)
             X[:] = centre + u * radius * (1 + 0.11 * f * f * knuckle)
             h[:] = depth + f * pad * (1 + 0.15 * u * u * knuckle)
-            h -= np.maximum(f, 0) * (4.1 * tuck + 1.15 * bell(y - 387 + outer * 4, 2.4))
+            h += np.maximum(-f, 0) * (3.5 * tuck + 1.8 * bell(y - 387 + outer * 4, 2.4))
             Y[:] = y - 3.8 * outer * bell(y - 335, 21) + 2.5 * outer * bell(y - 400, 17)
             V[:] = np.clip(338 + (y - 338) * 0.94, 337, 411)
             T[:] = np.clip(342 + (y - 338) * 0.87, 340, 409)

@@ -21,7 +21,19 @@ def mat(mode, face=False):
         os.path.abspath("portrait.png" if face else "study.png"), check_existing=True
     )
     tex.location = (-850, 300)
-    link(tex.outputs[0], p.inputs["Base Color"])
+    color = tex.outputs[0]
+    if mode in ("skin", "face"):
+        pigment = n.new("ShaderNodeMixRGB")
+        pigment.blend_type = "MULTIPLY"
+        pigment.location = (-390, 360)
+        pigment.inputs[0].default_value = 1
+        pigment.inputs[2].default_value = (
+            (0.74, 0.60, 0.55, 1) if mode == "face" else (0.82, 0.56, 0.38, 1)
+        )
+        link(color, pigment.inputs[1])
+        color = pigment.outputs[0]
+        p.inputs["Specular IOR Level"].default_value = 0.23
+    link(color, p.inputs["Base Color"])
     r = dict(
         glove=0.28,
         leather=0.32,

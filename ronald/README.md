@@ -1,4 +1,4 @@
-# Ronald Thump · character study 03
+# Ronald Thump · character study 04
 
 | New Blender render | Approved reference |
 |:---:|:---:|
@@ -6,23 +6,25 @@
 
 [Open the new render at full size](view-16.png) · [Download the packed Blender file](Ronald.blend)
 
-## Head, gloves and boots
+## Glove placement
 
-[![Face and swept hair](portrait-render.png)](portrait-render.png)
-
-| Boxing glove | High-top boot |
+| Back of glove | Inside view with torso hidden |
 |:---:|:---:|
-| [![Cuff and thumb detail](glove.png)](glove.png) | [![Sole and lacing detail](boot.png)](boot.png) |
+| [![Dorsal glove panel](glove.png)](glove.png) | [![Attached thumb from the palm side](palm.png)](palm.png) |
 
-| Study 02 | Study 03 |
+The thumb starts at the inside edge of each cuff and wraps toward the palm. Both hands are mirrored. The thumb and pad remain separate intersecting shells. The inside view isolates one glove so the body does not hide the thumb.
+
+## Head and neck
+
+| Study 03 | Study 04 |
 |:---:|:---:|
-| ![Previous study](study02.png) | ![Current study](view-16.png) |
+| ![Previous jaw](oldhead.png) | [![Continuous jaw and throat](portrait-render.png)](portrait-render.png) |
+| ![Previous glove](oldglove.png) | ![New glove](glove.png) |
+| ![Previous figure](study03.png) | ![Current figure](view-16.png) |
 
-[Opposite angle](angle.png) · [First sculpt](study01.png) · [Earlier Build 20 studio test](build20-studio.png)
+The jaw and neck now share a continuous surface. The underside of the chin transitions into the throat lower than the nape. Skin color was checked against sampled chest, abdomen and face areas in the approved full-body PNG. Lighting and the different poses still affect those comparisons.
 
-## What changed
-
-The third study rounds the crown and temples, shapes the ear rim and inner bowl, and softens the jaw transition. The glove now has a curved thumb, a recessed palm channel, broader padding and a rolled wrist opening. The white high-tops use a new heel, instep and toe profile, raised crossed laces, eyelets, a red welt and a dark outsole. The ankle star and red and navy bands use separate material regions.
+[Opposite angle](angle.png) · [Boot detail from study 03](boot.png) · [First sculpt](study01.png)
 
 Gloves, thumbs, wrist cuffs, socks and boots use no image textures. The stars, lettering and boot stripes are separate geometry. Keep the leather base color free of highlights when exporting. Lighting should come from the runtime.
 
@@ -30,7 +32,7 @@ The two texture studies come from the existing source/Ronald.blend file. They re
 
 ## Status and handoff
 
-This branch contains a static appearance study. Build 20 still loads its original assets. The 22 primary mesh parts and 18 applique meshes need further work at their joins and UV seams, especially for profile views. The next step after visual review is to refine the shape, prepare continuous deformation topology, bake the materials and fit the skeleton. Animation and phone performance remain untested.
+This branch contains a static appearance study. Build 20 still loads its original assets. The 21 primary mesh parts and 18 applique meshes need further work at their joins and UV seams, especially for profile views. The next step after visual review is to refine the shape, prepare continuous deformation topology, bake the materials and fit the skeleton. Animation and phone performance remain untested.
 
 ## Reproduction
 
@@ -38,8 +40,9 @@ Open Ronald.blend in Blender 4.3.2. Its two textures are packed. To regenerate f
 
 ```sh
 python sculpt.py
+python fit_check.py
 SAVE=1 SIZE=62 SPP=36 blender -b --python-exit-code 1 -P build.py -- -16
 blender -b Ronald.blend --python-exit-code 1 -P verify.py
 ```
 
-The verification script reopens the saved model, validates all 40 meshes and checks the equipment for image texture nodes, checks the packed images and renders the opposite angle and separate head, glove and boot close-ups. Rendering uses Cycles on CPU.
+The verification script reopens the saved model, validates all 39 meshes and checks the equipment for image texture nodes, checks the packed images and renders the opposite angle and separate head, dorsal glove and palm close-ups. Rendering uses Cycles on CPU.

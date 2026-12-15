@@ -211,6 +211,18 @@ def loft(name, rows, mode="skin", N=96, step=1.6, shrink=0.91):
         h[:] = h * (1 - mix) + mix * (-28 * side - 4 + f * 18)
         V[:] = np.minimum(V, 601)
         T[:] = np.minimum(T, 605)
+    if name == "Head":
+        # Save the rings before forming the lower jaw. The neck continuation
+        # uses the same longitudinal vertex lines, with no overlapping caps.
+        global skull
+        skull = (X, Y, h, U, V, W, T)
+        return
+    if name == "Neck":
+        name, mode = "Head", "face"
+        import neck
+
+        X, Y, h, U, V, W, T = neck.join(skull, (X, Y, h, U, V, W, T), u, f)
+        t = np.arange(len(X))
     uv = np.stack(
         [
             U / (768 if name == "Head" else 1152),
@@ -262,6 +274,8 @@ loft(
         (127, 175, 276, -6, 37),
         (143, 168, 284, -8, 25),
     ],
+    N=160,
+    step=0.8,
 )
 loft(
     "Body",

@@ -4,7 +4,7 @@ from math import radians, sin, cos
 
 s = b.context.scene
 meshes = [o for o in s.objects if o.type == "MESH" and o.name != "Studio sweep"]
-assert len([o for o in meshes if not o.name.startswith("Patch ")]) == 22
+assert len([o for o in meshes if not o.name.startswith("Patch ")]) == 21
 for o in meshes:
     if o.name.startswith(("Boot", "Cuff", "Thumb", "Glove", "Sock")):
         assert all(
@@ -49,8 +49,12 @@ if not os.getenv("KIT_ONLY"):
 # Separate lens positions expose the fist, ankle patch and sole profile.
 for label, target, yaw, width, lift in [
     ("glove", (-0.32, -0.17, 1.0), -9, 0.39, 0.36),
-    ("boot", (0.226, 0.02, 0.145), 58, 0.405, 0.62),
+    ("palm", (-0.32, -0.17, 0.96), 128, 0.36, 0.14),
 ]:
+    if label == "palm":
+        # Isolate the inside of the left glove so the torso cannot obscure it.
+        for o in meshes:
+            o.hide_render = o.name not in ("Arm.L","Thumb.L","Glove.L","Cuff.L")
     target = Vector(target)
     a = radians(yaw)
     s.camera.location = target + Vector((4 * sin(a), -4 * cos(a), lift))
