@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Political Punch-Up</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>Political Punch-Up</title><style>
 *{box-sizing:border-box}body{margin:0;background:#10131a;color:white;font:16px system-ui;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block;touch-action:none}#hud{position:absolute;top:12px;left:4%;right:4%;display:flex;justify-content:space-between;pointer-events:none}.stats{width:36%;max-width:280px}progress{width:100%;height:14px;accent-color:#36c875}.stamina{accent-color:#e5b33b}#message{position:absolute;top:23%;width:100%;text-align:center;font-weight:bold;text-shadow:0 2px 5px black;pointer-events:none}#controls{position:absolute;bottom:16px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end}.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}.attack{display:grid;grid-template-columns:repeat(2,85px);gap:6px}button{background:#172132dc;color:white;border:1px solid #8b9bb5;border-radius:10px;min-height:48px;font-weight:bold;touch-action:none}button:active{background:#496a9a}#restart{position:absolute;top:105px;left:50%;transform:translateX(-50%);padding:0 16px}small{display:block;font-size:11px}
 #hud{background:linear-gradient(90deg,#0b1325dd,transparent 48%,#250d15dd);padding:8px 12px;border-radius:10px}.stats{font-weight:800;letter-spacing:1px;font-size:12px}progress{display:block;margin-top:4px}#message{font-size:clamp(14px,3vw,24px);letter-spacing:1px}button{box-shadow:0 3px 10px #0006}button[data-key=" "]{background:#29405a}#restart{top:88px;min-height:36px}#version{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:10px;color:#aab5c8;pointer-events:none}
 #entry{display:none}.intro #entry{display:grid;position:absolute;inset:0;align-content:end;justify-items:center;gap:12px;padding-bottom:5vh;background:linear-gradient(transparent 59%,#060913ee);pointer-events:none}
@@ -9,4 +9,85 @@
 #restart,#inspect{position:absolute;top:82px;min-height:30px;font-size:12px;transform:none;padding:4px 12px}
 #restart{left:5%}#inspect{right:5%}#message{top:auto;bottom:6%;font-size:14px}
 @media(max-width:760px){#message{bottom:185px}.stats{width:46%;font-size:10px}.pad{grid-template-columns:repeat(3,42px)}.attack{grid-template-columns:repeat(2,72px)}}
-</style></head><body class="intro"><canvas id="game"></canvas><div id="entry"><small>Drag to rotate</small><div id="names"></div><div><button id="switch">Switch fighter</button> <button id="start" disabled>Loading fighters…</button></div></div><button id="inspect">Faces</button><div id="version">POLITICAL PUNCH-UP • v0.5</div><div id="hud"><div class="stats">KIER STARMAN<progress id="ph" max="100" value="100"></progress><progress class="stamina" id="ps" max="100" value="100"></progress></div><div class="stats">RONALD THUMP<progress id="eh" max="100" value="100"></progress><progress class="stamina" id="es" max="100" value="100"></progress></div></div><div id="message">WASD / arrows • J jab • K cross • U uppercut • Space block</div><button id="restart">Restart</button><div id="controls"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="attack"><button data-key="j">JAB</button><button data-key="k">CROSS</button><button data-key="u">UPPERCUT</button><button data-key=" ">BLOCK</button></div></div><script src="babylon.js"></script><script src="babylonjs.loaders.min.js"></script><script src="game.js?v=11"></script></body></html>
+#official{position:absolute;bottom:0;left:0;pointer-events:none}
+#official img{display:block;width:min(30vw,38vh,320px);filter:drop-shadow(0 0 12px #0008)}
+#digit{position:absolute;bottom:8%;left:82%;font:bold clamp(52px,10vw,110px) system-ui;color:#ffdf84;text-shadow:0 2px 10px black}
+#rise{position:fixed;bottom:6vh;right:6vw;pointer-events:auto;padding:10px 20px;background:#193660}
+#effort{accent-color:#ffd56b}.announcing #entry,.down #controls{display:none!important}
+@media(max-height:500px){#controls button{min-height:36px}.attack{gap:3px}}
+#sound{position:absolute;top:82px;left:50%;transform:translateX(-50%);min-height:30px;padding:5px 14px;z-index:5;font-size:12px}.intro #sound{top:16px}
+</style></head><body class="intro"><div id="testTools">
+<button id="sound">Test sound</button>
+<button id="full" type="button" aria-label="Enter fullscreen">⛶ <span>Fullscreen</span></button>
+</div>
+<style>
+#testTools{position:absolute;top:82px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5;white-space:nowrap}
+.intro #testTools{top:max(16px,env(safe-area-inset-top))}
+#testTools button{position:static;transform:none;font-size:12px;min-height:32px;padding:5px 10px}
+@media(max-width:410px){body:not(.intro) #full span{display:none}#testTools button{padding:5px 7px}}
+</style>
+
+<div id="screenHelp" hidden role="dialog" aria-label="Fullscreen help">
+<strong>Fullscreen unavailable here</strong>
+<p id="screenTip"></p>
+<a id="tabLink" target="_blank" rel="noopener">Open game in new tab ↗</a>
+<button id="copyGame">Copy link</button>
+<button id="dismissHelp">Close</button>
+</div>
+<style>
+#screenHelp{position:fixed;z-index:100;top:50%;left:50%;transform:translate(-50%,-50%);background:#101a2a;border:1px solid #8194ad;padding:18px;border-radius:14px;width:min(94vw,400px);box-shadow:0 8px 40px #0009;text-align:center}
+#screenHelp a{display:block;color:#aadaff;margin:14px}
+#screenHelp button{padding:0 14px;min-height:38px}
+</style>
+<script>
+(()=>{
+ const root=document.documentElement,by=id=>document.getElementById(id),btn=by('full'),help=by('screenHelp');
+ const active=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen);
+ const getEnter=()=>root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen;
+ const exit=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen;
+ let timer;
+ function sync(){
+  clearTimeout(timer);
+  const on=active();
+  help.hidden=true;
+  btn.setAttribute('aria-label',on?'Exit fullscreen':'Enter fullscreen');
+  btn.innerHTML=on?'✕ <span>Exit fullscreen</span>':'⛶ <span>Fullscreen</span>';
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+ }
+ by('tabLink').href=location.href;
+ by('copyGame').onclick=async()=>{
+  try{await navigator.clipboard.writeText(location.href);by('copyGame').textContent='Copied'}
+  catch{by('tabLink').textContent=location.href;by('tabLink').style.overflowWrap='anywhere'}
+ };
+ by('dismissHelp').onclick=()=>help.hidden=true;
+ function fallback(){
+  clearTimeout(timer);
+  if(active())return sync();
+  by('screenTip').textContent=window.self!==window.top?'Open a new tab and tap Fullscreen there. The new tab starts a fresh game.':/iPhone|iPad|iPod/.test(navigator.userAgent)?'Open in Safari, choose Share → Add to Home Screen, then launch from the icon.':'Try Chrome or Edge directly. On desktop use F11 or Control + Command + F on Mac.';
+  help.hidden=false;
+ }
+ for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,sync);
+ for(const name of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(name,fallback);
+ btn.onclick=async()=>{
+  btn.blur();
+  try{
+   if(active()){await exit.call(document);if(!active())sync();return}
+   const enter=getEnter();if(!enter||(document.fullscreenEnabled??document.webkitFullscreenEnabled)===false)return fallback();
+   timer=setTimeout(fallback,1800);
+   await enter.call(root);
+   if(active())sync();
+  }catch{fallback()}
+ };
+})();
+</script>
+<canvas id="game"></canvas><div id="entry"><small>Drag to rotate</small><div id="names"></div><div><button id="switch">Switch fighter</button> <button id="start" disabled>Loading fighters…</button></div></div><button id="inspect">Faces</button><div id="official" hidden><img src="assets/referee.png" alt="Referee"><strong id="digit"></strong><button id="rise">GET UP · TAP / SPACE<progress id="effort"></progress></button></div><div id="version">POLITICAL PUNCH-UP • v0.6</div><div id="hud"><div class="stats">KIER STARMAN<progress id="ph" max="100" value="100"></progress><progress class="stamina" id="ps" max="100" value="100"></progress></div><div class="stats">RONALD THUMP<progress id="eh" max="100" value="100"></progress><progress class="stamina" id="es" max="100" value="100"></progress></div></div><div id="message"></div><button id="restart">Restart</button><div id="controls"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="attack"><button data-key="j">JAB</button><button data-key="k">CROSS</button><button data-key="u">UPPERCUT</button><button data-key="l">BODY</button><button data-key=" ">HIGH</button><button data-key="b">LOW</button></div></div><script>
+function showLoadError(){
+ const button=document.getElementById("start");
+ button.disabled=false;
+ button.textContent="Couldn't load game · Retry";
+ button.onclick=()=>location.reload();
+}
+window.addEventListener("error",event=>{
+ if(event.target instanceof HTMLScriptElement||document.getElementById("start").disabled)showLoadError()
+},true)
+</script><script src="babylon.js"></script><script src="babylonjs.loaders.min.js"></script><script src="cannon.js"></script><script src="game.js?v=20"></script></body></html>
