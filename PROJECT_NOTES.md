@@ -1,5 +1,21 @@
 # Political Punch-Up | Build 20 handoff
 
+## Owner decision • Five boxing venues
+
+These are the five selected rings for Political Punch-Up. The list is confirmed. The arenas still need to be built. The historical details below are the owner's design references.
+
+| Ring | Location | Boxing history and atmosphere |
+| --- | --- | --- |
+| Madison Square Garden | New York City, USA | “The Mecca of Boxing.” The Garden has hosted fights since 1879. Its historic 1925–2007 ring is preserved at the International Boxing Hall of Fame. |
+| MGM Grand Garden Arena | Las Vegas, USA | Home of Floyd Mayweather Jr. vs. Manny Pacquiao in 2015, a record-setting pay-per-view event. |
+| Caesars Palace | Las Vegas, USA | The glamour of 1980s outdoor prizefights and later heavyweight classics including Evander Holyfield vs. Riddick Bowe. |
+| Wembley Stadium | London, England | Heavyweight fights in front of crowds of up to 90,000. |
+| Blue Horizon | Philadelphia, USA | An intimate 1,346-seat hall ranked the number-one boxing venue by *The Ring* magazine. |
+
+## Current character priority
+
+The owner wants substantial improvements to Ronald Thump’s head, boxing gloves and boots. Compare the [Blender studies](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/ronald-sculpt/ronald) to the [approved reference](references/ronald-thump.png). The studies are separate from playable Build 20. No engine change has been approved.
+
 ## Where we left off
 
 The owner is happy with gameplay progress and dissatisfied with the boxers' visual quality. Realistic adult fighters were requested from the start. The current models look too childlike and toy-like. The next priority is a visible improvement in character quality. Avoid repeating the engine comparison or asking the owner to reconstruct this history.
