@@ -1,0 +1,22 @@
+# Political Punch-Up | Build 20 handoff
+
+## Where we left off
+
+The owner is happy with gameplay progress and dissatisfied with the boxers' visual quality. Realistic adult fighters were requested from the start. The current models look too childlike and toy-like. The next priority is a visible improvement in character quality. Avoid repeating the engine comparison or asking the owner to reconstruct this history.
+
+The working browser game is on [browser-development](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/browser-development). Preserve [Build 20](https://github.com/deletedfrog-hash/Political-Punch-Up/commit/969d29716cc40f0ac88392d9937d26bb2d15908f) as a baseline. Read BROWSER.md there for controls, asset references and tests. The separate development branch documents Stage 1. Main holds the project overview.
+
+Build 20 uses Babylon.js and Cannon-es. It includes animated glove contact, voiced introductions and counts, Get Up recovery, fullscreen, touch controls, bruises, cuts and stabilised boots during falls. Retest knockdowns at centre ring, against ropes and in corners after model changes.
+
+## Proposed Build 21 visual work
+
+1. Inspect the two approved PNG references and Blender sources on browser-development. Kier Starman (player) uses source/Kier.blend and assets/blue-boxer.glb. Ronald Thump (CPU) uses source/Ronald.blend and assets/red-boxer.glb. Measure triangle counts, texture dimensions and material maps. These remain unverified.
+2. Improve one boxer first. Preserve the approved likeness and aim for the realism of a professional sports game. Prioritise adult proportions, anatomy, facial structure, skin, hair, eyes, sweat, gloves, shorts and boots. Check lighting and shadows at gameplay distance and close up.
+3. Show matching before and after views for feedback before rolling changes out to both fighters. Preserve rig compatibility and animation names from BROWSER.md. Verify glove contact and floor contact.
+4. Build high-detail masters first and derive lighter versions for mobile. Test performance on target devices. 4K face and body maps and 60 FPS were suggestions, pending measurement. The current 1024 shadow map and pixel ratio cap of 2 do not establish boxer texture resolution.
+
+## Decisions still open
+
+PC and Android are target platforms. Browser play already works. The owner asked about starting with Unreal and scaling down, then about Unity. No engine migration was agreed. Blender can supply assets to all three options. Babylon.js preserves the existing game. Unity 6 URP supports native and web builds. Unreal Engine 5 is a candidate for high-end PC with separate mobile settings and no standard HTML5 export. Either migration requires porting gameplay and physics.
+
+Kaggle and Colab were discussed for temporary GPU work. Cloudflare Pages with R2 was suggested for hosting the browser game. No host was selected. No Build 21 implementation was made during this discussion.
