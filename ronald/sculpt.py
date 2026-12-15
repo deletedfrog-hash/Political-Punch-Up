@@ -1,3 +1,5 @@
+import face, body, kit
+
 # Coordinates in the embedded turnaround's 1152 x 768 design space.
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -170,14 +172,6 @@ def loft(name, rows, mode="skin", N=96, step=1.6, shrink=0.91):
     if name.startswith("Ear"):
         W = 927 - side * 28 - u * 4
         T = Y
-    uv = np.stack(
-        [
-            U / (768 if name == "Head" else 1152),
-            1 - V / (512 if name == "Head" else 768),
-        ],
-        -1,
-    )
-    back = np.stack([(W + 0 * V) / 1152, 1 - T / 768], -1)
     if name.startswith(("Arm", "Cuff", "Thumb", "Glove")):
         X -= side * np.maximum(y - 190, 0) * 0.065
         h += np.maximum(y - 230, 0) * (0.14 if side < 0 else 0.08)
@@ -191,6 +185,28 @@ def loft(name, rows, mode="skin", N=96, step=1.6, shrink=0.91):
     if name == "Head":
         h += 4 * g(v - 90, 10) * F
         Y -= F * 3
+    if name.startswith("Ear"):
+        # Outer helix, concha and soft lobe. Use portrait skin for ear colour.
+        ear = np.sqrt(np.clip(1 - ((y - 77.5) / 11.51) ** 2, 0, 1))
+        X[:] = 227 + side * 36.4 + u * 5.6 * ear + side * (76 - y) * 0.24
+        Y[:] = y - 1.8
+        h[:] = 8 + ear * (
+            f * 6 + 2 * f * g(u - side * 0.53, 0.21) - 2 * f * g(y - 77, 4)
+        )
+        U[:] = 181 + side * 137 + u * 14 * ear
+        V[:] = np.clip(280 + (y - 76) * 3.65, 241, 319)
+        mode = "face"
+    W, T = W + 0 * V, T + 0 * V
+    for part in (face, body, kit):
+        part.refine(name, X, Y, h, U, V, W, T, u, f, y)
+    uv = np.stack(
+        [
+            U / (768 if name == "Head" else 1152),
+            1 - V / (512 if name == "Head" else 768),
+        ],
+        -1,
+    )
+    back = np.stack([(W + 0 * V) / 1152, 1 - T / 768], -1)
     xyz = np.stack([X - 225, -h, 734 - Y], -1) * 0.00265
     I = np.arange((len(t) - 1) * N)
     J = I - I % N + (I + 1) % N

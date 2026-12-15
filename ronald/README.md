@@ -1,4 +1,4 @@
-# Ronald Thump · character study 01
+# Ronald Thump · character study 02
 
 | New Blender render | Approved reference |
 |:---:|:---:|
@@ -10,7 +10,18 @@
 |:---:|:---:|
 | ![Second camera angle](angle.png) | ![Build 20 mesh with studio materials and guard pose](build20-studio.png) |
 
+## Face and silhouette
+
+[![Close view of the revised brow, eyes, cheekbones and swept hair](portrait-render.png)](portrait-render.png)
+
+| First sculpt | Revised sculpt |
+|:---:|:---:|
+| ![First version](study01.png) | ![Current version](view-16.png) |
+
 ## What changed
+
+The second study opens the eyelids, softens the brow shadow, adjusts the nose and cheek contours and broadens the jaw. The crown now carries 1,046 tapered strands. The neck and shoulders are fuller, with a separate clavicle ridge. New glove and boot texture coordinates keep more of the original study background off the gear. Raised laces follow the boot surface.
+
 
 The model uses new cross sections for the skull, face, neck, torso, arms, legs, boots and kit. The mesh shapes the brow, nose, chin, pectorals and abdomen. Individual curves follow the swept hairline and trace the glove cuffs and gold hems. The boxer stands with his chin raised, hands lowered and feet staggered.
 
@@ -26,8 +37,8 @@ Open Ronald.blend in Blender 4.3.2. Its two textures are packed. To regenerate f
 
 ```sh
 python sculpt.py
-SAVE=1 SIZE=58 SPP=52 blender -b --python-exit-code 1 -P build.py -- -16
+SAVE=1 SIZE=64 SPP=40 blender -b --python-exit-code 1 -P build.py -- -16
 blender -b Ronald.blend --python-exit-code 1 -P verify.py
 ```
 
-The verification script reopens the saved model, validates all 22 meshes, checks the packed images and renders a second angle. Rendering uses Cycles on CPU.
+The verification script reopens the saved model, validates all 22 meshes, checks the packed images and renders the opposite angle and the portrait close-up. Rendering uses Cycles on CPU.

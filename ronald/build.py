@@ -33,6 +33,8 @@ def mat(mode, face=False):
         face=0.46,
     )[mode]
     p.inputs["Roughness"].default_value = r
+    if mode == "face":
+        p.inputs["Specular IOR Level"].default_value = 0.17
     if mode in ("leather", "glove", "shoe"):
         p.inputs["Coat Weight"].default_value = 0.15
     if mode in ("satin", "waist"):
@@ -121,48 +123,7 @@ def path(cu, pts, closed=False):
         line.points.foreach_set("radius", np.linspace(1, 0.1, len(pts)).astype("f"))
 
 
-shell = data["0v"].reshape(-1, 160, 3)
-
-
-def point(row, col):
-    i = row.astype(int)
-    j = col.astype(int) % 160
-    u = (row - i)[:, None]
-    v = (col % 1)[:, None]
-    return (1 - u) * ((1 - v) * shell[i, j] + v * shell[i, (j + 1) % 160]) + u * (
-        (1 - v) * shell[i + 1, j] + v * shell[i + 1, (j + 1) % 160]
-    )
-
-
-t = np.linspace(0, 1, 32)
-for col in [
-    (0.28, 0.125, 0.045),
-    (0.49, 0.27, 0.12),
-    (0.75, 0.52, 0.26),
-    (0.89, 0.71, 0.43),
-]:
-    cu = trim("Swept hair", col, 0.00035)
-    for j in range(135):
-        start = rng.uniform(3, 34)
-        end = rng.uniform(43, 79)
-        row = rng.uniform(3, 19) + rng.uniform(4, 13) * (1 - t) ** 2 + 3 * np.sin(6 * t)
-        pts = point(row, start + (end - start) * t)
-        lift = rng.uniform(0.001, 0.006) * np.sin(np.pi * t)
-        pts[:, 2] += lift
-        pts[:, 1] -= lift
-        path(cu, pts)
-    for side in [0, 80]:
-        for j in range(75):
-            pts = point(
-                rng.uniform(14, 28) + t * rng.uniform(18, 36),
-                side + (1 if side == 0 else -1) * (rng.uniform(2, 10) - t * 16),
-            )
-            pts[:, 0] += (
-                (-1 if side == 0 else 1)
-                * rng.uniform(0.001, 0.004)
-                * np.sin(t * math.pi)
-            )
-            path(cu, pts)
+exec(compile(open("hair.py").read(), "hair.py", "exec"))
 gold = trim("Hem cord", (0.76, 0.36, 0.035), 0.0019)
 red = trim("Cuff welting", (0.25, 0.004, 0.004), 0.0013)
 for i in range(len(data.files) // 7):
@@ -171,6 +132,29 @@ for i in range(len(data.files) // 7):
         rings = data[str(i) + "v"].reshape(-1, 96, 3)
         for row in ([-2, -6] if name.startswith("Shorts") else [3, -3]):
             path(gold if name.startswith("Shorts") else red, rings[row], True)
+# Raised cross-lacing follows the surface after foot rotation.
+lace = trim("Ivory cotton laces", (0.82, 0.72, 0.57), 0.00148)
+for i in range(len(data.files) // 7):
+    if not str(data[str(i) + "n"]).startswith("Boot"):
+        continue
+    boot = data[str(i) + "v"].reshape(-1, 96, 3)
+    levels = np.linspace(5, len(boot) - 23, 10)
+    for j, (l, r) in enumerate(zip(levels, levels[1:])):
+        for side in [-1, 1]:
+            tt = np.linspace(0, 1, 25)
+            row = l + (r - l) * tt
+            col = 24 + side * (tt - 0.5) * 11
+            ix = row.astype(int)
+            iy = col.astype(int)
+            fy = (col - iy)[:, None]
+            fx = (row - ix)[:, None]
+            a = boot[ix, iy] * (1 - fy) + boot[ix, iy + 1] * fy
+            c = boot[ix + 1, iy] * (1 - fy) + boot[ix + 1, iy + 1] * fy
+            pts = a * (1 - fx) + c * fx
+            pts[:, 1] -= 0.002 + (0.0016 * side) * np.sin(tt * math.pi)
+            pts[:, 2] += 0.001 * tt
+            path(lace, pts)
+            lace.splines[-1].points.foreach_set("radius", np.ones(len(tt), dtype="f"))
 s.world = b.data.worlds.new("Charcoal")
 s.world.color = (0.062, 0.062, 0.072)
 arc = (
@@ -195,10 +179,38 @@ for poly in me.polygons:
 m = b.data.materials.new("Slate")
 m.diffuse_color = (0.037, 0.037, 0.046, 1)
 floor.data.materials.append(m)
+# Shaded floor fades into an unlit slate cyclorama.
+m.use_nodes = True
+nodes = m.node_tree.nodes
+link = m.node_tree.links.new
+
+
+def node(kind, x, y):
+    n = nodes.new(kind)
+    n.location = (x, y)
+    return n
+
+
+pos = node("ShaderNodeNewGeometry", -1100, 0)
+sep = node("ShaderNodeSeparateXYZ", -890, 100)
+link(pos.outputs["Position"], sep.inputs[0])
+fade = node("ShaderNodeMapRange", -660, 220)
+fade.inputs[1].default_value = 0.0
+fade.inputs[2].default_value = 0.21
+link(sep.outputs["Z"], fade.inputs[0])
+em = node("ShaderNodeEmission", -220, 350)
+em.inputs[0].default_value = (0.046, 0.046, 0.055, 1)
+mix = node("ShaderNodeMixShader", 210, 270)
+link(fade.outputs[0], mix.inputs[0])
+link(nodes.get("Principled BSDF").outputs[0], mix.inputs[1])
+link(em.outputs[0], mix.inputs[2])
+link(mix.outputs[0], nodes.get("Material Output").inputs[0])
+m.cycles.emission_sampling = "NONE"
+
 for pos, en, size, c in [
-    ((-2, -3, 3.5), 250, 1.8, (1, 0.89, 0.8)),
-    ((2, -2, 2), 75, 2, (0.8, 0.86, 1)),
-    ((1, 1.2, 3), 155, 1.5, (1, 0.9, 0.81)),
+    ((-2.5, -2.5, 3.45), 234, 1.5, (1, 0.89, 0.8)),
+    ((1.6, -2.4, 2.05), 83, 2.1, (0.8, 0.86, 1)),
+    ((1, 1.25, 3), 205, 1.15, (1, 0.9, 0.81)),
 ]:
     b.ops.object.light_add(type="AREA", location=pos)
     o = b.context.object
@@ -226,7 +238,12 @@ for angle in sys.argv[sys.argv.index("--") + 1 :]:
     cam.location = (4 * math.sin(a), -4 * math.cos(a), 0.97)
     aim(cam)
     floor.rotation_euler.z = a
-    s.render.filepath = os.path.abspath("view" + angle + ".png")
+    if os.getenv("DETAIL"):
+        cam.data.ortho_scale = 0.48
+        cam.location.z = 1.72
+        aim(cam, 1.79)
+        s.render.resolution_y = 1024
+    s.render.filepath = os.path.abspath(os.getenv("LABEL", "view") + angle + ".png")
     if os.getenv("SAVE") and angle == sys.argv[sys.argv.index("--") + 1]:
         b.ops.file.pack_all()
         b.ops.wm.save_as_mainfile(
