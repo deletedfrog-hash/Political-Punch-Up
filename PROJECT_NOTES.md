@@ -20,3 +20,10 @@ Build 20 uses Babylon.js and Cannon-es. It includes animated glove contact, voic
 PC and Android are target platforms. Browser play already works. The owner asked about starting with Unreal and scaling down, then about Unity. No engine migration was agreed. Blender can supply assets to all three options. Babylon.js preserves the existing game. Unity 6 URP supports native and web builds. Unreal Engine 5 is a candidate for high-end PC with separate mobile settings and no standard HTML5 export. Either migration requires porting gameplay and physics.
 
 Kaggle and Colab were discussed for temporary GPU work. Cloudflare Pages with R2 was suggested for hosting the browser game. No host was selected. No Build 21 implementation was made during this discussion.
+
+
+## Kaggle GPU test follow-up (15 December 2026)
+
+On `photorealistic-development` at `be1eac5`, [GitHub Actions run 49511551947](https://github.com/deletedfrog-hash/Political-Punch-Up/actions/runs/49511551947) submitted [Kaggle notebook version 1](https://www.kaggle.com/code/deletedfrog/political-punch-up-gpu-smoke) at 09:48 UTC. Kaggle still reported QUEUED at 09:58 UTC. GitHub stopped polling after 24 checks and marked the run failed. No artifact was uploaded. The GPU result remains unknown.
+
+The notification monitor checks the GitHub run. Check the existing Kaggle version and its gpu-smoke.json output before considering a retry. Rerunning the workflow submits another job.
