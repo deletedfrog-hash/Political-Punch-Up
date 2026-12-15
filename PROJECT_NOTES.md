@@ -16,6 +16,10 @@ These are the five selected rings for Political Punch-Up. The list is confirmed.
 
 The owner wants substantial improvements to Ronald Thump’s head, boxing gloves and boots. Compare the [Blender studies](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/ronald-sculpt/ronald) to the [approved reference](references/ronald-thump.png). The studies are separate from playable Build 20. No engine change has been approved.
 
+**Owner lighting direction.** Leave highlights on the gloves to the game engine. Keep the red leather free of painted reflections, especially across the knuckles. Check the boots and socks from the side for remnants of earlier renders, broken stripes and texture seams.
+
+**Study 03 handoff.** The `ronald-sculpt` branch contains the revised head, gloves and boots. Blender reopened the scene and validated 40 meshes and two packed images. The glove, cuff, thumb, sock and boot materials contain no image texture nodes. Inspect the close-ups before rigging. The result is a static study. Runtime lighting, deformation and Android performance are still untested.
+
 ## Where we left off
 
 The owner is happy with gameplay progress and dissatisfied with the boxers' visual quality. Realistic adult fighters were requested from the start. The current models look too childlike and toy-like. The next priority is a visible improvement in character quality. Avoid repeating the engine comparison or asking the owner to reconstruct this history.
