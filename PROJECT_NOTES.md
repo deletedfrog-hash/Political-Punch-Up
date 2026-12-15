@@ -2,7 +2,7 @@
 
 ## Owner decision • Game engine
 
-Use [UPBGE](https://upbge.org/), the Blender-integrated game engine, for future game development. This supersedes the earlier Godot suggestion. Preserve Build 20 as the playable Babylon.js baseline and Ronald Refinement 4 as the character baseline. The UPBGE port has not yet been built.
+Use [UPBGE](https://upbge.org/), the Blender-integrated game engine, as the primary engine for PC development. The Android engine remains undecided. Preserve Build 20 as the playable Babylon.js baseline and Ronald Refinement 4 as the character baseline. The UPBGE port has not yet been built.
 
 ## Owner decision • Five boxing venues
 
@@ -41,7 +41,7 @@ Build 20 uses Babylon.js and Cannon-es. It includes animated glove contact, voic
 
 ## Decisions still open
 
-PC and Android remain the targets. Verify UPBGE packaging and performance on each platform, particularly Android.
+PC and Android remain the targets. Godot remains an option for the Android port. Its [Blender importer](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/available_formats.html) uses Blender to convert .blend assets to glTF. Keep Blender source assets reusable. A Godot port would require separate work on gameplay logic, physics and touch controls. Verify UPBGE Android game export and device performance independently of Blender editor availability on Android.
 
 Kaggle and Colab were discussed for temporary GPU work. Cloudflare Pages with R2 was suggested for hosting the browser game. No host was selected. No Build 21 implementation was made during this discussion.
 
