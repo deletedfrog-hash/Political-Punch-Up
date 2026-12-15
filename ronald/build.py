@@ -132,29 +132,7 @@ for i in range(len(data.files) // 7):
         rings = data[str(i) + "v"].reshape(-1, 96, 3)
         for row in ([-2, -6] if name.startswith("Shorts") else [3, -3]):
             path(gold if name.startswith("Shorts") else red, rings[row], True)
-# Raised cross-lacing follows the surface after foot rotation.
-lace = trim("Ivory cotton laces", (0.82, 0.72, 0.57), 0.00148)
-for i in range(len(data.files) // 7):
-    if not str(data[str(i) + "n"]).startswith("Boot"):
-        continue
-    boot = data[str(i) + "v"].reshape(-1, 96, 3)
-    levels = np.linspace(5, len(boot) - 23, 10)
-    for j, (l, r) in enumerate(zip(levels, levels[1:])):
-        for side in [-1, 1]:
-            tt = np.linspace(0, 1, 25)
-            row = l + (r - l) * tt
-            col = 24 + side * (tt - 0.5) * 11
-            ix = row.astype(int)
-            iy = col.astype(int)
-            fy = (col - iy)[:, None]
-            fx = (row - ix)[:, None]
-            a = boot[ix, iy] * (1 - fy) + boot[ix, iy + 1] * fy
-            c = boot[ix + 1, iy] * (1 - fy) + boot[ix + 1, iy + 1] * fy
-            pts = a * (1 - fx) + c * fx
-            pts[:, 1] -= 0.002 + (0.0016 * side) * np.sin(tt * math.pi)
-            pts[:, 2] += 0.001 * tt
-            path(lace, pts)
-            lace.splines[-1].points.foreach_set("radius", np.ones(len(tt), dtype="f"))
+exec(compile(open("details.py").read(), "details.py", "exec"))
 s.world = b.data.worlds.new("Charcoal")
 s.world.color = (0.062, 0.062, 0.072)
 arc = (
@@ -182,6 +160,12 @@ floor.data.materials.append(m)
 # Shaded floor fades into an unlit slate cyclorama.
 m.use_nodes = True
 nodes = m.node_tree.nodes
+nodes.get("Principled BSDF").inputs["Base Color"].default_value = (
+    0.034,
+    0.032,
+    0.04,
+    1,
+)
 link = m.node_tree.links.new
 
 

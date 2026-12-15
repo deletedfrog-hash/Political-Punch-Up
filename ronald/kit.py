@@ -46,29 +46,101 @@ def refine(name, X, Y, h, U, V, W, T, u, f, y):
                 1094,
                 1094,
             ]
-        V[:] = np.clip(y, 303, 413)
-        T[:] = np.clip(y, 308, 412)
+        from scipy.interpolate import PchipInterpolator
+
+        def profile(rows):
+            keys, values = zip(*rows)
+            return PchipInterpolator(keys, values)(y)
+
+        def bell(x, width):
+            return np.exp(-np.square(x / width))
+
+        # Shared wrist line. Neutralise the old forward pitch at the knuckles.
+        depth = 6 + (y - 186) * 0.24 + (y - 230) * (0.08 if right else 0.14)
+        depth += 5 * np.tanh((y - 330) / 24) - 0.28 * np.maximum(y - 368, 0)
+        centre = 225 + sign * (124 - 0.12 * (y - 338) - 6 * bell(y - 298, 22))
+        outer = sign * u
         if kind == "Thumb":
-            U[:] = (367 if right else 78) + u * 6
-            W[:] = (772 if right else 1082) - u * 6
-            h += 2.5 * np.sin(np.pi * (y - 356) / 41)
+            # The thumb root sits under the padding, curls over the palm and
+            # tapers back into the fist. Keep the piping recess on its inner rim.
+            arc = profile(
+                [(356, 11), (365, 17), (375, 20), (384, 19), (391, 16), (397, 10)]
+            )
+            radius = profile(
+                [(356, 2), (364, 9), (373, 12), (383, 12.6), (392, 9.5), (397, 2)]
+            )
+            bulge = profile([(356, 11), (363, 18), (375, 22), (386, 23), (397, 19)])
+            X[:] = centre - sign * arc + u * radius
+            h[:] = depth + bulge + f * radius * 1.05
+            Y[:] = y + outer * radius * 0.2
+            h -= np.maximum(f, 0) * 0.9 * bell(y - 379 - outer * 2, 1.3)
+            U[:] = (367 if right else 78) + u * radius * 0.51
+            W[:] = (772 if right else 1082) - u * radius * 0.5
+            V[:] = 376 + (y - 376) * 0.8
+            T[:] = 375 + (y - 376) * 0.72
             return
+        if kind == "Cuff":
+            # A cylindrical cuff, rolled top and bottom and close wrist fit.
+            radius = profile(
+                [
+                    (298, 16),
+                    (301, 20),
+                    (304, 21),
+                    (315, 21.5),
+                    (330, 22),
+                    (337, 22.6),
+                    (341, 18.5),
+                ]
+            )
+            lip = bell(y - 303, 1.7) + bell(y - 337, 1.7)
+            X[:] = centre + sign * 1.3 * bell(y - 308, 14) + u * (radius + lip)
+            Y[:] = y - 3.9 * outer
+            h[:] = depth + f * (radius + lip - 0.4)
+            V[:] = np.clip(321 + (y - 320) * 0.83 - outer * 4.5, 302, 339)
+            T[:] = np.clip(325 + (y - 320) * 0.66 - outer * 3, 311, 338)
+        else:
+            # Rounded boxer's fist with a broad knuckle pad and an inset
+            # channel following the attached thumb around the palm.
+            radius = profile(
+                [
+                    (331, 16),
+                    (338, 21),
+                    (350, 24.6),
+                    (368, 29),
+                    (387, 30.8),
+                    (397, 29.8),
+                    (406, 25),
+                    (412, 17),
+                    (416, 4),
+                ]
+            )
+            pad = profile(
+                [
+                    (331, 16),
+                    (338, 21),
+                    (353, 26),
+                    (375, 32),
+                    (390, 34),
+                    (401, 31),
+                    (410, 23),
+                    (414, 14),
+                    (416, 4),
+                ]
+            )
+            tuck = bell(y - 378, 21) * bell(outer + 0.58, 0.23)
+            knuckle = bell(y - 393, 15)
+            X[:] = centre + u * radius * (1 + 0.11 * f * f * knuckle)
+            h[:] = depth + f * pad * (1 + 0.15 * u * u * knuckle)
+            h -= np.maximum(f, 0) * (4.1 * tuck + 1.15 * bell(y - 387 + outer * 4, 2.4))
+            Y[:] = y - 3.8 * outer * bell(y - 335, 21) + 2.5 * outer * bell(y - 400, 17)
+            V[:] = np.clip(338 + (y - 338) * 0.94, 337, 411)
+            T[:] = np.clip(342 + (y - 338) * 0.87, 340, 409)
         U[:] = np.interp(V, rows, front) + u * np.interp(
-            V, rows, [17, 18, 19, 19, 18, 16, 17, 19, 21, 22, 21, 19, 12, 6]
+            V, rows, [16, 17, 18, 18, 17, 16, 16, 18, 21, 22, 20, 18, 12, 6]
         )
         W[:] = np.interp(T, rows, rear) - u * np.interp(
             T, rows, [16, 16, 16, 16, 16, 15, 16, 18, 21, 22, 19, 15, 10, 5]
         )
-        if kind == "Cuff":
-            # Tip the cuff into the wrist and round the binding at each end.
-            Y -= sign * u * 4.8
-            lip = np.exp(-(((y - 303) / 2) ** 2)) + np.exp(-(((y - 337) / 2) ** 2))
-            X += u * lip
-            h += f * lip
-        else:
-            swell = 2.2 * np.exp(-(((y - 387) / 17) ** 2))
-            X += u * swell
-            h += f * swell
     elif kind == "Boot":
         rows = [630, 641, 670, 689, 701, 714, 724, 730]
         fronts = (

@@ -7,14 +7,28 @@ def groom():
     # right, carrying the portrait UVs and all strand roots with it.
     r, c = np.indices(shell.shape[:2])
     x = shell[..., 0] / 0.105
-    falloff = np.exp(-((r / 26.0) ** 2))
-    tuft = np.exp(-(((r - 17.0) / 11.0) ** 2) - ((c - 61.0) / 18.0) ** 2)
-    shell[..., 2] += (
-        falloff * (-0.007 - 0.005 * x + 0.003 * np.sin(4 * x + 0.4) + 0.005 * x * x)
-        + 0.005 * tuft
+    # Smooth the old pinched central summit. Keep a nearly horizontal
+    # tangent on the crown and asymmetric soft ridges along the parting.
+    theta = c * (np.pi / 80.0)
+    front = np.maximum(0, np.sin(theta))
+    crown = np.exp(-((r / 17.0) ** 2))
+    shell[..., 2] -= 0.00795 * front * crown
+    shell[..., 2] += (0.0015 - 0.005 * x - 0.0045 * x * x) * np.exp(-((r / 22.0) ** 2))
+    quiff = np.exp(-(((r - 21) / 11.0) ** 2)) * front**2
+    shell[..., 2] += quiff * (
+        0.0045 * np.cos(4 * x - 0.6) + 0.0016 * np.sin(8 * x + 0.25)
     )
-    shell[..., 0] += 0.006 * tuft - 0.004 * falloff
-    shell[..., 1] -= 0.005 * tuft
+    shell[..., 0] -= 0.005 * crown
+    shell[..., 1] += 0.010 * quiff
+    # Tuck the bulky outside corner and carry the temple into the ear.
+    temples = np.exp(-(((r - 43) / 23.0) ** 2)) * np.cos(theta) ** 6
+    shell[..., 0] += x * temples * (0.003 + 0.0018 * np.cos(0.45 * r + theta))
+    shell[..., 0] -= x * 0.004 * np.exp(-(((r - 26) / 10.0) ** 2))
+    # Relax the side profile without losing face landmarks or the part.
+    mask = np.clip((65.0 - r) / 28.0, 0.0, 1.0)[..., None]
+    for _ in range(7):
+        smooth = 0.25 * (shell[:-2] + shell[2:] - 2 * shell[1:-1])
+        shell[1:-1] += smooth * mask[1:-1]
     head = b.data.objects["Head"].data
     head.vertices.foreach_set("co", shell.astype("f").ravel())
     head.update()
@@ -61,8 +75,8 @@ def groom():
             path(fibres[index], pts + lift[:, None] * normal)
 
     # A broken part at the left temple and soft S-shaped overlapping locks.
-    for i in range(28):
-        f = i / 27.0
+    for i in range(24):
+        f = i / 23.0
         col = rng.uniform(3, 17) + (55 + rng.uniform(-6, 8)) * t
         row = (
             5
@@ -77,14 +91,36 @@ def groom():
             col,
             1.35,
             0.002 + (0.005 if i % 4 == 0 else 0.002) * rng.random(),
-            15,
+            13,
             2.6 - f,
         )
     for i in range(10):
         col = 34 + i * 1.6 + 32 * t
         row = 4 + i * 1.45 + 13 * t - 3 * arch
         bundle(row, col, 0.9, 0.004, 9, 2.7)
+    # Scalloped fringe. Vary the end of each lock to feather the root
+    # boundary and avoid a continuous horizontal band above the brow.
+    for i in range(15):
+        f = i / 14.0
+        col = 6 + 35 * f + t * (24 + 7 * np.cos(7 * f))
+        row = (
+            31
+            - 9 * f
+            + 6 * np.sin(f * 6 + 1.25)
+            - 6 * arch
+            + (1 + 5 * f) * t
+            + rng.uniform(-2, 2)
+        )
+        bundle(
+            row, col, 1.45, rng.uniform(0.002, 0.0045), 8, 2.05 + 0.6 * np.sin(f * 7)
+        )
     for side, sign in [(0, 1), (80, -1)]:
+        for i in range(9):
+            # Short waves behind the edge of the forehead.
+            f = i / 8.0
+            col = side + sign * (rng.uniform(9, 15) - 20 * t - 4 * f)
+            row = 29 + 26 * f + 10 * t - 2.5 * np.sin(6 * t + 2 * f)
+            bundle(row, col, 1.8, rng.uniform(0.0015, 0.0045), 7, 2.3)
         for i in range(17):
             col = side + sign * (rng.uniform(6, 10) - rng.uniform(14, 23) * t)
             row = 7 + 2.65 * i + 23 * t + 4 * np.sin(5 * t + i * 0.4)

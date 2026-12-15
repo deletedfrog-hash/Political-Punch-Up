@@ -1,3 +1,4 @@
+import footwear
 import face, body, kit
 
 # Coordinates in the embedded turnaround's 1152 x 768 design space.
@@ -199,6 +200,17 @@ def loft(name, rows, mode="skin", N=96, step=1.6, shrink=0.91):
     W, T = W + 0 * V, T + 0 * V
     for part in (face, body, kit):
         part.refine(name, X, Y, h, U, V, W, T, u, f, y)
+    if name.startswith("Boot"):
+        footwear.last(name, X, Y, h, u, f, y)
+    if name.startswith("Sock"):
+        X[:] = 225 + side * 76 + u * (22.6 - 0.22 * (y - 607))
+        h[:] = -28 * side - 4 + f * (23 - 0.24 * (y - 607))
+    if name.startswith("Leg"):
+        mix = np.clip((y - 591) / 18, 0, 1)
+        X[:] = X * (1 - mix) + mix * (225 + side * 76 + u * 18)
+        h[:] = h * (1 - mix) + mix * (-28 * side - 4 + f * 18)
+        V[:] = np.minimum(V, 601)
+        T[:] = np.minimum(T, 605)
     uv = np.stack(
         [
             U / (768 if name == "Head" else 1152),

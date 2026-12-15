@@ -4,6 +4,31 @@ import numpy as np
 
 
 def refine(name, X, Y, h, U, V, W, T, u, f, y):
+    if name.startswith("Ear"):
+        # The ear sits behind the cheekbone with a rolled rim and a soft,
+        # slightly detached lobe. Tilt the pinna so its bowl faces outward.
+        side = -1 if name.endswith(".L") else 1
+        t = (y - 77.5) / 11.5
+        radial = np.sqrt(np.maximum(0.0005, 1 - t * t))
+        lateral = side * u * radial
+        forward = f * radial
+        lobe = np.exp(-(((t - 0.68) / 0.23) ** 2))
+        rim = np.exp(-(((lateral - 0.55) / 0.23) ** 2) - ((t + 0.18) / 0.75) ** 2)
+        bowl = np.exp(-(((lateral - 0.02) / 0.35) ** 2) - (t / 0.49) ** 2)
+        ridge = np.exp(-(((lateral + 0.34) / 0.22) ** 2) - ((t - 0.18) / 0.28) ** 2)
+        relief = np.maximum(0, forward) * (1.6 * rim - 2.4 * bowl + 1.3 * ridge)
+        X[:] = 225 + side * (
+            36.8 - 3.9 * t + 4.3 * lateral + 2.15 * forward + 0.7 * lobe + 0.5 * relief
+        )
+        Y[:] = 72 + 12.7 * t + 0.75 * lateral
+        h[:] = 10 + 2.7 * t + 6.2 * forward - 4.7 * lateral + relief
+        # The caller normalizes all non-head UVs against 1152 x 768.
+        # Convert the portrait's coordinates before that normalization.
+        U[:] = 1.5 * (180 + side * (136 + 12 * lateral - 5 * t))
+        V[:] = 1.5 * (282 + 40 * t)
+        W[:] = 927 - side * (30 + 3 * lateral)
+        T[:] = 76 + 9 * t
+        return
     if name != "Head":
         return
 
@@ -78,7 +103,24 @@ def refine(name, X, Y, h, U, V, W, T, u, f, y):
     Y -= 2.5 * lift
     h += 3.5 * lift
     # Carry the temporal plane into the jaw without a notch at the ear.
-    X += u * (4.5 * bell(v - 65, 6) - 2.3 * bell(v - 56, 6))
+    # Blend towards a continuous temple and ramus contour, leaving the
+    # central facial landmarks and crown untouched.
+    profile = np.interp(
+        v,
+        [25, 39, 48, 58, 65, 75, 84, 91, 96, 101, 104],
+        [38, 39, 38.7, 38, 37.3, 35.4, 32.6, 29, 23, 14, 3],
+    )
+    sigma = np.arange(-11, 12)
+    kernel = bell(sigma, 5.6)
+    radius = np.convolve(
+        np.pad(profile[:, 0], 11, mode="edge"), kernel / kernel.sum(), mode="valid"
+    )[:, None]
+    mix = np.clip((v - 32) / 10, 0, 1) * np.clip((101 - v) / 8, 0, 1) * u**2
+    X += mix * (225.6 + radius * u - X)
+    # Raise the jaw angle near the ear while keeping chin fullness.
+    Y -= 2.6 * u**2 * bell(v - 89, 10)
+    h += front * 2.2 * bell(v - 85, 9) * bell(abs(x) - 17, 10)
+    h -= front * 1.4 * bell(v - 64, 7) * bell(abs(x) - 22, 9)
     # Preserve the eye opening across the oblique camera angle.
     for side in (-1, 1):
         Y += 0.38 * (v - 50.5) * blob(side * 14, 50.5, 6, 3.8)
