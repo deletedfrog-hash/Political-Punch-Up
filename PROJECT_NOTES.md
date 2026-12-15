@@ -18,7 +18,9 @@ The owner wants substantial improvements to Ronald Thump’s head, boxing gloves
 
 **Owner lighting direction.** Leave highlights on the gloves to the game engine. Keep the red leather free of painted reflections, especially across the knuckles. Check the boots and socks from the side for remnants of earlier renders, broken stripes and texture seams.
 
-**Study 03 handoff.** The `ronald-sculpt` branch contains the revised head, gloves and boots. Blender reopened the scene and validated 40 meshes and two packed images. The glove, cuff, thumb, sock and boot materials contain no image texture nodes. Inspect the close-ups before rigging. The result is a static study. Runtime lighting, deformation and Android performance are still untested.
+**Refinement 4 saved.** The owner described this version as “much better” and requested that it be preserved. Use [the saved model and comparisons at c38b1dc](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/c38b1dcc57ae04960887a24f55b8c3a239a9edd1/ronald) as the starting point for further work. The thumbs curve from the wrists toward the palms, the jaw and neck share one surface, and the skin tone was checked against the approved reference. Blender verified 39 meshes and two packed images. Review the neck-to-shoulder transition before rigging. This is a static study. Runtime lighting, deformation and Android performance remain untested.
+
+**Engine discussion.** The owner highlighted [UPBGE](https://upbge.org/) for its integrated Blender editing and game engine workflow. Godot was a suggestion. Build 20 continues to use Babylon.js.
 
 ## Where we left off
 
