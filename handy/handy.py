@@ -36,6 +36,9 @@ d+=.012*bump(0,161,24,16)+.005*bump(0,162,21,2)+.006*bump(0,168,19,3)-.004*bump(
 d+=.017*bump(0,188,18,10)-.004*g((q-17-.42*(v-145))/2)*g((v-155)/15)
 f=w*sat((-y-.034)/.055)
 y[:]=y*(1-f)-d*f
+rows=a.reshape(-1,160,3)
+for step in range(40):
+ rows[126:-1]+=.24*(rows[125:-2]+rows[127:]-2*rows[126:-1])
 me.vertices.foreach_set('co',a.astype('f').ravel());me.update()
 m=material('Handy • portrait',(.47,.22,.126),.54);assign(head,m)
 nt=m.node_tree;n=nt.nodes;link=nt.links.new
@@ -117,6 +120,28 @@ for o in list(O):
    if hit:vert.co.z+=-.177-pt.y+.005
 for i,node in enumerate(n):
  node.location=((i%6)*305-1250,(i//6)*-510)
+# Additional crown guides run from the frontal wave to the nape.
+shell=a.reshape(-1,160,3)
+rng=np.random.default_rng(174)
+def surface(row,col):
+ i=row.astype(int);j=np.floor(col).astype(int)%160;k=(j+1)%160
+ r=(row-i)[:,None];c=(col%1)[:,None]
+ return (1-r)*((1-c)*shell[i,j]+c*shell[i,k])+r*((1-c)*shell[i+1,j]+c*shell[i+1,k])
+t=np.linspace(0,1,14)
+for i in range(1650):
+ side=1 if i%2 else -1
+ start=rng.uniform(2,48)
+ row=start+40*t+3*np.sin(5*t+start*.2)
+ col=(0 if side==1 else 80)+side*(rng.uniform(7,22)-57*t+2*np.sin(7*t))
+ pts=surface(row,col)
+ normal=np.cross(surface(row+.1,col)-pts,surface(row,col+.1)-pts)
+ normal/=np.maximum(1.e-10,np.linalg.norm(normal,axis=1)[:,None])
+ normal*=np.sign(np.sum(normal*(pts-[0,0,1.796]),axis=1))[:,None]
+ pts+=normal*(.001+rng.uniform(.002,.007)*np.sin(t*np.pi))[:,None]
+ cu=O['Chestnut sweep '+str(rng.choice(5,p=[.22,.31,.29,.14,.04]))].data
+ spline=cu.splines.new('POLY');spline.points.add(len(t)-1)
+ spline.points.foreach_set('co',np.column_stack((pts,np.ones(len(t)))).astype('f').ravel())
+ spline.points.foreach_set('radius',(.12+.88*np.sin(t*np.pi)**.5).astype('f'))
 cam=s.camera
 s.cycles.samples=int(os.getenv('SPP','3'));s.cycles.use_denoising=False
 s.render.resolution_percentage=100
@@ -131,4 +156,4 @@ for angle in os.getenv('VIEWS','0').split(','):
  s.render.filepath='//'+os.getenv('LABEL','a')+angle+'.png'
  if os.getenv('SAVE') and full and angle=="F0":
   b.ops.wm.save_as_mainfile(filepath=os.path.abspath('Handy.blend'),compress=True)
- b.ops.render.render(write_still=True)
+ if not os.getenv("SAVE_ONLY"): b.ops.render.render(write_still=True)
