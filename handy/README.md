@@ -1,5 +1,23 @@
-Handy Burntham • handy-sculpt • Study 01
+# Handy Burntham • study 03
 
-![First front and angle](first.jpg)
+[Open the packed Blender master](Handy.blend)
 
-Blender 4.3.2 Cycles test using Ronald Refinement 4 at c38b1dc. Save references/handy-burntham-front.jpg as ref.jpg next to Ronald.blend and run blender -b Ronald.blend -P study01.py. Portrait attribution and licence in PROJECT_NOTES.md. The head projection needs hair coverage, frames and neck blending. Next pass includes a separate kit.
+![Portrait views](portrait.jpg)
+![Full body](full.jpg)
+
+On handy-sculpt, this static study adapts the body, glove and boot construction, swept hair guides and studio from [Ronald Refinement 4](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/c38b1dcc57ae04960887a24f55b8c3a239a9edd1/ronald). The new face uses shaped geometry and projected colour from the supplied front photograph. Graphite and gold trunks and the glasses are proposals. Frames are separate curves. The portrait retains some traces of the original glasses. Eyes are textured, with no independent eye motion.
+
+Blender 4.3.2 reopened the saved master in isolation, validated 24 meshes and checked all three image files were packed. Cycles rendered front and angled views. No rig or game integration. Check the crown coverage, throat transition and profile before rigging. The second reference is pending.
+
+## Reproduce
+
+Place the linked Ronald.blend, handy.py and [the front photograph](../references/handy-burntham-front.jpg) renamed ref.jpg together. Run in that directory on Linux.
+
+```sh
+LABEL=final SAVE=1 SPP=20 WIDTH=580 VIEWS=F0,0,40,F32 blender -b Ronald.blend -P handy.py
+blender -b Handy.blend --python-exit-code 1 -P verify.py
+```
+
+[First projection](first.jpg) · [Frame and kit test](second.jpg)
+
+Portrait by Alecsandra Dragoi / No 10 Downing Street, © Crown copyright. [Source](https://commons.wikimedia.org/wiki/File:Prime_Minister_Andy_Burnham_portrait_(cropped).jpg) under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
