@@ -1,5 +1,9 @@
 # Political Punch-Up | Build 20 handoff
 
+## Current session • Original browser game
+
+Return to Build 20 on [browser-development](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/browser-development) with Kier and Ronald. [Handy Study 07](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/1b90bdda7adcaab6873212869dbab2d323b64e5c/handy) is saved separately on handy-sculpt. The Study 06 face and body are unchanged. Removable glasses are in the Eyewear collection. The packed model reopened and rendered successfully. In-ring use remains undecided. Keep Handy separate from Build 20.
+
 ## Owner decision • Game engine
 
 Use [UPBGE](https://upbge.org/), the Blender-integrated game engine, as the primary engine for PC development. The Android engine remains undecided. Preserve Build 20 as the playable Babylon.js baseline and Ronald Refinement 4 as the character baseline. The UPBGE port has not yet been built.
