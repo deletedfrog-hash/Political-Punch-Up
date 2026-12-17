@@ -18,7 +18,7 @@ These are the five selected rings for Political Punch-Up. The list is confirmed.
 
 ## Next boxer • Handy Burntham
 
-The owner chose **Handy Burntham** as the ring name for the Andy Burnham parody. His catchphrase is **“I will tax you!”** This is a roster decision. Ronald Refinement 4 remains the current modelling priority.
+The owner chose **Handy Burntham** as the ring name for the Andy Burnham parody. His catchphrase is **“I will tax you!”** [Handy Study 06](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/31959307288f3d1a8ebcfbb3e3fc0e1a2eb8b48d/handy) on `handy-sculpt` includes the packed Blender master, source and front and angled Cycles renders. The owner wants the body retained and the face improved. Study 06 reshapes the face and uses a generated texture based on the supplied front photo. The glasses are off for review. The side view is inferred. The likeness and graphite kit await review. Blender 4.3.2 reopened the file, validated 24 meshes and two packed textures and confirmed unchanged torso vertices. Next check the shadow over one eye and the colour transition beneath the jaw. Eyes are textured and the study is unrigged. The playable baseline and Ronald Refinement 4 remain unchanged.
 
 The owner supplied two likeness references for Handy.
 
