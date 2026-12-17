@@ -16,6 +16,20 @@ These are the five selected rings for Political Punch-Up. The list is confirmed.
 | Wembley Stadium | London, England | Heavyweight fights in front of crowds of up to 90,000. |
 | Blue Horizon | Philadelphia, USA | An intimate 1,346-seat hall ranked the number-one boxing venue by *The Ring* magazine. |
 
+## Next boxer • Handy Burntham
+
+The owner chose **Handy Burntham** as the ring name for the Andy Burnham parody. His catchphrase is **“I will tax you!”** This is a roster decision. Ronald Refinement 4 remains the current modelling priority.
+
+Earlier suggestions awaiting approval include the nickname “The King of the North”, Greater Manchester billing, dark swept hair, prominent eyebrows and yellow and black shorts with a Manchester worker bee. Proposed moves include “The Northern Powerhouse” and “The Bee Network Blitz”.
+
+## Between-round cutscene reference • ROUND 2
+
+The owner selected a ringside photograph for the transition into the next round. The original photo is pending upload to `references/`.
+
+The elevated wide shot looks diagonally across a blue canvas. Just right of centre, a ring attendant in gold holds a white card overhead with ROUND above a large black 2. Red, white and dark ropes cross the foreground. Both corner teams are busy behind the attendant, with spectators in the darker rows beyond the ring.
+
+For later rounds, change the numeral to the upcoming round. Keep the full card clear of the ropes and in frame as the attendant walks.
+
 ## Current character priority
 
 The owner wants substantial improvements to Ronald Thump’s head, boxing gloves and boots. Compare the [Blender studies](https://github.com/deletedfrog-hash/Political-Punch-Up/tree/ronald-sculpt/ronald) to the [approved reference](references/ronald-thump.png). The studies are separate from playable Build 20.
