@@ -20,7 +20,16 @@ These are the five selected rings for Political Punch-Up. The list is confirmed.
 
 The owner chose **Handy Burntham** as the ring name for the Andy Burnham parody. His catchphrase is **“I will tax you!”** This is a roster decision. Ronald Refinement 4 remains the current modelling priority.
 
-Earlier suggestions awaiting approval include the nickname “The King of the North”, Greater Manchester billing, dark swept hair, prominent eyebrows and yellow and black shorts with a Manchester worker bee. Proposed moves include “The Northern Powerhouse” and “The Bee Network Blitz”.
+The owner supplied two likeness references for Handy.
+
+- [Outdoor portrait, front view](references/handy-burntham-front.jpg) — Use this view to check the broad forehead, close-set brow creases, thick eyebrows, dark rectangular glasses, straight mouth and rounded chin. The hair sweeps across the forehead and greys at the temples.
+- Studio portrait, slight three-quarter view (original file pending) — Grey backdrop, navy suit, burgundy tie and one hand in a pocket. Use this angle to check the projection of the nose, how the frames sit against the temples, the cheek folds and the jawline below the ear.
+
+The portraits establish his likeness. Whether Handy wears glasses in the ring remains open.
+
+Outdoor photo by Alecsandra Dragoi / No 10 Downing Street, © Crown copyright. [Wikimedia Commons crop, 250 × 333](https://commons.wikimedia.org/wiki/File:Prime_Minister_Andy_Burnham_portrait_(cropped).jpg), [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+Earlier suggestions awaiting approval include the nickname “The King of the North”, Greater Manchester billing and yellow and black shorts with a Manchester worker bee. Proposed moves include “The Northern Powerhouse” and “The Bee Network Blitz”.
 
 ## Between-round cutscene reference • ROUND 2
 
